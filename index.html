@@ -125,7 +125,7 @@ var SUG={
  r:['Mantenimiento','Servicio de limpieza']
 };
 var KEY='sas_rev1',KCFG='sas_cfg1';
-var cfg={rc:'RC-XX-XX',rev:'XX',fecha:'XX/XX/2026',resp:'Rubén Domínguez'};
+var cfg={rc:'',rev:'',fecha:'',resp:'Rubén Domínguez'};
 var S=null, cur=0;
 
 function $(i){return document.getElementById(i)}
@@ -148,6 +148,7 @@ function vacio(){
 }
 function load(){
   try{var c=JSON.parse(localStorage.getItem(KCFG));if(c){for(var k in c)cfg[k]=c[k]}}catch(e){}
+  if(/XX/.test(cfg.rc+cfg.rev+cfg.fecha)){cfg.rc='';cfg.rev='';cfg.fecha='';saveCfg()}
   try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(!S||!S.b||S.b.length!=5)S=vacio();
   S.b.forEach(function(b){['s','l'].forEach(function(k){b[k].forEach(function(m){if(!Array.isArray(m.n))m.n=m.n?[m.n]:[]})})});
@@ -160,7 +161,7 @@ function nuevoN(){var m=0;S.inc.forEach(function(x){if(x.n>m)m=x.n});return m+1}
 function quitaInc(n){S.inc=S.inc.filter(function(x){return x.n!=n})}
 function incTieneTexto(x){return !!(x.d||x.a||x.r||x.vr||x.vk)}
 
-function pintaHdr(){$('hdr').innerHTML=esc(cfg.rc)+'<br>Rev.: '+esc(cfg.rev)+'<br>Fecha: '+esc(cfg.fecha)}
+function pintaHdr(){$('hdr').innerHTML='RC: '+esc(cfg.rc)+'<br>Rev.: '+esc(cfg.rev)+'<br>Fecha: '+esc(cfg.fecha)}
 function pintaChips(){
   var h='<b>Bloque</b>';
   for(var i=0;i<5;i++){
@@ -375,7 +376,7 @@ function crearPdf(){
         cellText(ML+wL,y,wT,h,[{t:'REGISTRO CONTROL SAS',b:1,s:11}],{al:'c'});
         var rx=ML+wL+wT,rh=h/3;
         rect(rx,y,wR,rh);rect(rx,y+rh,wR,rh);rect(rx,y+2*rh,wR,rh);
-        cellText(rx,y,wR,rh,[{t:cfg.rc,s:8.5}]);
+        cellText(rx,y,wR,rh,[{t:'RC: '+cfg.rc,s:8.5}]);
         cellText(rx,y+rh,wR,rh,[{t:'Rev.: '+cfg.rev,s:8.5}]);
         cellText(rx,y+2*rh,wR,rh,[{t:'Fecha: '+cfg.fecha,s:8.5}]);
         y+=h+14;
