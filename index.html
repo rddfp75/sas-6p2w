@@ -45,6 +45,7 @@ body{margin:0;background:#eef2f4;color:#1b2a33;font:15px/1.35 -apple-system,Blin
 .inc:last-child{border-bottom:0}
 .inc.fl{background:#fff6d6}
 .inc h4{margin:0 0 6px;font-size:14px;color:#b3261e}
+.sg{width:100%;border:1px solid #9fb0ba;border-radius:6px;padding:8px;font:inherit;font-size:14px;background:#f6f9fb;color:#1f4e6b;margin-bottom:6px}
 .qt{border:1px solid #b3261e;background:#fff;color:#b3261e;border-radius:6px;font:inherit;font-size:12px;font-weight:700;padding:5px 10px}
 .inc label{display:block;font-size:11px;font-weight:700;color:#4a5d68;margin:8px 0 2px}
 .inc textarea,.inc input[type=text],.inc input[type=date],.inc input[type=time],.vr textarea{width:100%;border:1px solid #9fb0ba;border-radius:6px;padding:8px;font:inherit;font-size:15px;background:#fff;resize:none;outline:0}
@@ -118,6 +119,11 @@ body{margin:0;background:#eef2f4;color:#1b2a33;font:15px/1.35 -apple-system,Blin
 <script src="pdf-lib.min.js"></script>
 <script>
 var ZONAS=['Sala de Despiece - entrada','Sala de Despiece - salida','Sala de despiece - pasillo','Zona limpia','Sala cabezas','Cuadras','Zona sucia','Empaquetado'];
+var SUG={
+ d:['No sale agua en el lavamanos','El lavamanos no dosifica jabón','El desinfectador de manos no dosifica alcohol','Garrafa vacía de jabón','Garrafa vacía de alcohol','Garrafa vacía del vado','Tornos no funcionan','Dayson no funciona','Lavabotas no dosifica (pH menor de 8)'],
+ a:['Aviso a mantenimiento, SAP nº ','Se repone producto y se vuelve a medir con tira de pH','Se llena garrafa de alcohol','Se llena garrafa del vado','Se llena garrafa de jabón','Se avisa al responsable de la zona','Arreglado en el momento'],
+ r:['Mantenimiento','Servicio de limpieza']
+};
 var KEY='sas_rev1',KCFG='sas_cfg1';
 var cfg={rc:'RC-XX-XX',rev:'XX',fecha:'XX/XX/2026',resp:'Rubén Domínguez'};
 var S=null, cur=0;
@@ -183,15 +189,20 @@ function pintaBloque(){
   $('bf').value=b.f;$('bh').value=b.h;$('br').value=b.r;
   pintaChips();pintaGrid();
 }
+function selHTML(f,n){
+  var h='<select class="sg" data-sel="'+f+'" data-n="'+n+'"><option value="">Elegir de la lista…</option>';
+  SUG[f].forEach(function(o,i){h+='<option value="'+i+'">'+esc(o.trim())+'</option>'});
+  return h+'</select>';
+}
 function pintaInc(){
   var inc=S.inc.slice().sort(function(a,b){return a.n-b.n});
   var h='<div class="gh" style="grid-template-columns:1fr"><div style="border-left:0">INCIDENCIAS</div></div>';
   if(!inc.length)h+='<div class="inc" style="color:#6b7c86;font-size:13px">Sin incidencias. Al marcar I en una casilla aparece aquí.</div>';
   inc.forEach(function(x){
     h+='<div class="inc" id="inc'+x.n+'"><h4 style="display:flex;justify-content:space-between;align-items:center">Nº INC '+x.n+'<button class="qt" data-q="'+x.n+'">Quitar</button></h4>'
-     +'<label>DESCRIPCIÓN DE LA INCIDENCIA</label><textarea rows="2" data-n="'+x.n+'" data-f="d">'+esc(x.d)+'</textarea>'
-     +'<label>ACCIÓN CORRECTIVA</label><textarea rows="2" data-n="'+x.n+'" data-f="a">'+esc(x.a)+'</textarea>'
-     +'<label>RESP. ACCION CORRECTIVA</label><input type="text" data-n="'+x.n+'" data-f="r" value="'+esc(x.r)+'" autocomplete="off">'
+     +'<label>DESCRIPCIÓN DE LA INCIDENCIA</label>'+selHTML('d',x.n)+'<textarea rows="2" data-n="'+x.n+'" data-f="d">'+esc(x.d)+'</textarea>'
+     +'<label>ACCIÓN CORRECTIVA</label>'+selHTML('a',x.n)+'<textarea rows="2" data-n="'+x.n+'" data-f="a">'+esc(x.a)+'</textarea>'
+     +'<label>RESP. ACCION CORRECTIVA</label>'+selHTML('r',x.n)+'<input type="text" data-n="'+x.n+'" data-f="r" value="'+esc(x.r)+'" autocomplete="off">'
      +'<label>VERIFICACIÓN · Fecha, Hora, Resp. Verificación</label>'
      +'<div class="tr"><input type="date" data-n="'+x.n+'" data-f="vf" value="'+esc(x.vf)+'"><input type="time" data-n="'+x.n+'" data-f="vh" value="'+esc(x.vh)+'"></div>'
      +'<input type="text" style="margin-top:8px" data-n="'+x.n+'" data-f="vr" value="'+esc(x.vr)+'" autocomplete="off">'
@@ -260,6 +271,18 @@ document.addEventListener('click',function(e){
     }
     return;
   }
+});
+document.addEventListener('change',function(e){
+  var t=e.target,f=t.getAttribute&&t.getAttribute('data-sel');
+  if(!f||t.value==='')return;
+  var x=incPorN(+t.getAttribute('data-n'));if(!x)return;
+  var op=SUG[f][+t.value],nv;
+  if(f=='r'||!x[f])nv=op;
+  else nv=x[f].replace(/[\s;]+$/,'')+'; '+op;
+  x[f]=nv;save();
+  t.value='';
+  var box=t.parentNode.querySelector('[data-n="'+x.n+'"][data-f="'+f+'"]');
+  if(box){box.value=nv;autoTa();box.focus();try{box.setSelectionRange(nv.length,nv.length)}catch(er){}}
 });
 document.addEventListener('input',function(e){
   var t=e.target,id=t.id;
