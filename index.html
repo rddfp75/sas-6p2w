@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f4e6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Control SAS">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Registro control SAS</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#eef2f4;color:#1b2a33;font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:10px 10px 90px}
+.box{background:#fff;border:1px solid #9fb0ba;border-radius:8px;overflow:hidden;margin-bottom:12px}
+.hd{display:grid;grid-template-columns:62px 1fr 112px;border-bottom:1px solid #9fb0ba}
+.hd>div{padding:8px;border-right:1px solid #9fb0ba}
+.hd>div:last-child{border-right:0;font-size:12px;line-height:1.55}
+.hd .tt{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:14px}
+.hd .ed{cursor:pointer;background:#f6f9fb}
+.row{display:flex;border-bottom:1px solid #cfd9df;align-items:stretch}
+.row:last-child{border-bottom:0}
+.lb{background:#e6edf1;font-weight:700;font-size:12px;padding:9px 8px;display:flex;align-items:center;white-space:nowrap}
+.row input[type=text],.row input[type=date],.row input[type=time]{flex:1;min-width:0;border:0;padding:9px 8px;font:inherit;font-size:15px;background:#fff;outline:0}
+.chips{display:flex;gap:8px;align-items:center;margin:2px 0 10px}
+.chips b{font-size:13px}
+.chip{border:1px solid #9fb0ba;background:#fff;border-radius:8px;min-width:42px;height:38px;font:inherit;font-size:15px;font-weight:600;color:#1f4e6b}
+.chip.on{background:#1f4e6b;color:#fff;border-color:#1f4e6b}
+.chip.has:not(.on){background:#e3f1ea}
+.gh{display:grid;grid-template-columns:1fr 114px 114px;background:#e6edf1;border-bottom:1px solid #9fb0ba}
+.gh>div{padding:7px 5px;text-align:center;font-weight:700;font-size:11px;line-height:1.25;border-left:1px solid #9fb0ba}
+.gh>div:first-child{border-left:0}
+.gh small{display:block;font-weight:400;font-size:10px;margin-top:2px}
+.g{display:grid;grid-template-columns:1fr 38px 38px 38px 38px 38px 38px;align-items:stretch}
+.g>div{border-top:1px solid #cfd9df;border-left:1px solid #cfd9df;display:flex;align-items:center;justify-content:center;min-height:42px;font-size:12px}
+.g>.n{border-left:0;justify-content:flex-start;padding:4px 8px;font-size:13px}
+.g.h>div{background:#e6edf1;font-weight:700;font-size:11px;border-top:0}
+.mk{width:100%;height:100%;border:0;background:#fff;font:inherit;font-size:15px;font-weight:700;color:#9fb0ba;padding:0}
+.mk.c{background:#dff2e6;color:#1a7a3c}
+.mk.i{background:#fbdcdc;color:#b3261e}
+.ni{font-weight:700;color:#b3261e}
+.ni.tap{cursor:pointer;text-decoration:underline}
+.note{background:#e6edf1;padding:9px 10px;font-size:11.5px;line-height:1.4}
+.inc{padding:10px;border-bottom:1px solid #cfd9df}
+.inc:last-child{border-bottom:0}
+.inc.fl{background:#fff6d6}
+.inc h4{margin:0 0 6px;font-size:14px;color:#b3261e}
+.qt{border:1px solid #b3261e;background:#fff;color:#b3261e;border-radius:6px;font:inherit;font-size:12px;font-weight:700;padding:5px 10px}
+.inc label{display:block;font-size:11px;font-weight:700;color:#4a5d68;margin:8px 0 2px}
+.inc textarea,.inc input[type=text],.inc input[type=date],.inc input[type=time],.vr textarea{width:100%;border:1px solid #9fb0ba;border-radius:6px;padding:8px;font:inherit;font-size:15px;background:#fff;resize:none;outline:0}
+.inc .tr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ci{display:flex;gap:8px;margin-top:8px;align-items:center}
+.ci span{font-size:11px;font-weight:700;color:#4a5d68}
+.ci button{width:46px;height:38px;border:1px solid #9fb0ba;border-radius:6px;background:#fff;font:inherit;font-weight:700;color:#4a5d68}
+.ci button.c{background:#dff2e6;color:#1a7a3c;border-color:#1a7a3c}
+.ci button.i{background:#fbdcdc;color:#b3261e;border-color:#b3261e}
+.vr{padding:10px}
+.vr label{display:block;font-size:12px;font-weight:700;margin-bottom:4px}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #9fb0ba}
+.bar button{flex:1;height:48px;border-radius:10px;border:1px solid #1f4e6b;font:inherit;font-weight:700;font-size:15px;background:#fff;color:#1f4e6b}
+.bar button.p{background:#1f4e6b;color:#fff}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+.dlg.hide{display:none}
+.dlg>div{background:#fff;border-radius:12px;padding:16px;width:100%;max-width:340px}
+.dlg label{display:block;font-size:12px;font-weight:700;margin:8px 0 3px}
+.dlg input{width:100%;border:1px solid #9fb0ba;border-radius:6px;padding:9px;font:inherit;font-size:15px}
+.dlg .bt{display:flex;gap:8px;margin-top:14px}
+.dlg .bt button{flex:1;height:42px;border-radius:8px;border:1px solid #1f4e6b;background:#fff;color:#1f4e6b;font:inherit;font-weight:700}
+.dlg .bt button.p{background:#1f4e6b;color:#fff}
+#msg{position:fixed;left:12px;right:12px;bottom:78px;background:#1b2a33;color:#fff;padding:10px 12px;border-radius:8px;font-size:13px;display:none;z-index:6}
+</style>
+</head>
+<body>
+
+<div class="box">
+  <div class="hd">
+    <div></div>
+    <div class="tt">REGISTRO CONTROL SAS</div>
+    <div class="ed" id="hdr"></div>
+  </div>
+</div>
+
+<div class="box">
+  <div class="row"><div class="lb">SEMANA:</div><input type="text" id="sem" inputmode="numeric" autocomplete="off"></div>
+  <div class="row"><div class="lb">VADO:</div><input type="text" id="vad" autocomplete="off"></div>
+</div>
+
+<div class="chips" id="chips"></div>
+
+<div class="box">
+  <div class="gh">
+    <div style="border-left:0"></div>
+    <div>El SAS funciona correctamente<small>(hay luz, agua en lavamanos, funcionan tornos y dayson…)</small></div>
+    <div>Los lavabotas dosifican desinfectante correctamente<small>(utilizar tira ph *)</small></div>
+  </div>
+  <div class="row"><div class="lb">FECHA:</div><input type="date" id="bf"></div>
+  <div class="row"><div class="lb">HORA:</div><input type="time" id="bh"></div>
+  <div class="row"><div class="lb">RESP. CONTROL:</div><input type="text" id="br" autocomplete="off"></div>
+  <div id="grid"></div>
+  <div class="note"><b>(*) INTERPRETACIÓN DE RESULTADOS:</b><br>- <b><u>TIRA DE PH:</u></b> Colocar la tira de ph sobre el rodillo y a continuación de esto se coloca la tira sobre la escala de color. Tras la comparación de la tira con la escala de color de ph de 0- 14 que aparece en el envase. Se considerará correcto el resultado mayor o igual a 8 (≥ 8) significa que está dosificando desinfectante.</div>
+</div>
+
+<div class="box" id="incbox"></div>
+
+<div class="box vr"><label for="ver">Verificación registro:</label><textarea id="ver" rows="2"></textarea></div>
+
+<div class="bar"><button id="bnew">Nueva</button><button class="p" id="bpdf">Crear PDF</button></div>
+
+<div class="dlg hide" id="dcfg"><div>
+  <b>Cabecera del registro</b>
+  <label>Código</label><input id="c1" autocomplete="off">
+  <label>Rev.</label><input id="c2" autocomplete="off">
+  <label>Fecha</label><input id="c3" autocomplete="off">
+  <div class="bt"><button id="c0">Cancelar</button><button class="p" id="cok">Guardar</button></div>
+</div></div>
+<div id="msg"></div>
+
+<script src="pdf-lib.min.js"></script>
+<script>
+var ZONAS=['Sala de Despiece - entrada','Sala de Despiece - salida','Sala de despiece - pasillo','Zona limpia','Sala cabezas','Cuadras','Zona sucia','Empaquetado'];
+var KEY='sas_rev1',KCFG='sas_cfg1';
+var cfg={rc:'RC-XX-XX',rev:'XX',fecha:'XX/XX/2026',resp:'Rubén Domínguez'};
+var S=null, cur=0;
+
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function pad(n){return (n<10?'0':'')+n}
+function hoy(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function ahora(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
+function semanaISO(){var d=new Date();d=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var n=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-n);var y=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.ceil(((d-y)/86400000+1)/7)}
+function fmtF(v){if(!v)return '';var p=v.split('-');return p.length==3?p[2]+'/'+p[1]+'/'+p[0]:v}
+function msg(t){var m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(function(){m.style.display='none'},3500)}
+
+function vacio(){
+  var b=[];
+  for(var i=0;i<5;i++){
+    var s=[],l=[];
+    for(var z=0;z<ZONAS.length;z++){s.push({v:'',n:[]});l.push({v:'',n:[]})}
+    b.push({f:'',h:'',r:cfg.resp,s:s,l:l});
+  }
+  return {sem:String(semanaISO()),vado:'',b:b,inc:[],ver:''};
+}
+function load(){
+  try{var c=JSON.parse(localStorage.getItem(KCFG));if(c){for(var k in c)cfg[k]=c[k]}}catch(e){}
+  try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+  if(!S||!S.b||S.b.length!=5)S=vacio();
+  S.b.forEach(function(b){['s','l'].forEach(function(k){b[k].forEach(function(m){if(!Array.isArray(m.n))m.n=m.n?[m.n]:[]})})});
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function saveCfg(){try{localStorage.setItem(KCFG,JSON.stringify(cfg))}catch(e){}}
+
+function incPorN(n){for(var i=0;i<S.inc.length;i++)if(S.inc[i].n==n)return S.inc[i];return null}
+function nuevoN(){var m=0;S.inc.forEach(function(x){if(x.n>m)m=x.n});return m+1}
+function quitaInc(n){S.inc=S.inc.filter(function(x){return x.n!=n})}
+function incTieneTexto(x){return !!(x.d||x.a||x.r||x.vr||x.vk)}
+
+function pintaHdr(){$('hdr').innerHTML=esc(cfg.rc)+'<br>Rev.: '+esc(cfg.rev)+'<br>Fecha: '+esc(cfg.fecha)}
+function pintaChips(){
+  var h='<b>Bloque</b>';
+  for(var i=0;i<5;i++){
+    var b=S.b[i],has=b.f||b.h||b.s.some(function(x){return x.v})||b.l.some(function(x){return x.v});
+    h+='<button class="chip'+(i==cur?' on':'')+(has?' has':'')+'" data-b="'+i+'">'+(i+1)+'</button>';
+  }
+  $('chips').innerHTML=h;
+}
+function celdaMk(k,z,v){
+  var m=S.b[cur][k][z];
+  return '<div><button class="mk'+(m.v==v?' '+v.toLowerCase():'')+'" data-k="'+k+'" data-z="'+z+'" data-v="'+v+'">'+v+'</button></div>';
+}
+function celdaN(k,z){
+  var m=S.b[cur][k][z];
+  return '<div style="flex-wrap:wrap;gap:0 4px;line-height:1.1">'+m.n.map(function(n){return '<span class="ni tap" data-n="'+n+'">'+n+'</span>'}).join('')+'</div>';
+}
+function pintaGrid(){
+  var h='<div class="g h"><div class="n">&nbsp;</div><div>C</div><div>I</div><div>Nº<br>INC</div><div>C</div><div>I</div><div>Nº<br>INC</div></div>';
+  for(var z=0;z<ZONAS.length;z++){
+    h+='<div class="g"><div class="n">'+esc(ZONAS[z])+'</div>'+celdaMk('s',z,'C')+celdaMk('s',z,'I')+celdaN('s',z)+celdaMk('l',z,'C')+celdaMk('l',z,'I')+celdaN('l',z)+'</div>';
+  }
+  $('grid').innerHTML=h;
+}
+function pintaBloque(){
+  var b=S.b[cur];
+  $('bf').value=b.f;$('bh').value=b.h;$('br').value=b.r;
+  pintaChips();pintaGrid();
+}
+function pintaInc(){
+  var inc=S.inc.slice().sort(function(a,b){return a.n-b.n});
+  var h='<div class="gh" style="grid-template-columns:1fr"><div style="border-left:0">INCIDENCIAS</div></div>';
+  if(!inc.length)h+='<div class="inc" style="color:#6b7c86;font-size:13px">Sin incidencias. Al marcar I en una casilla aparece aquí.</div>';
+  inc.forEach(function(x){
+    h+='<div class="inc" id="inc'+x.n+'"><h4 style="display:flex;justify-content:space-between;align-items:center">Nº INC '+x.n+'<button class="qt" data-q="'+x.n+'">Quitar</button></h4>'
+     +'<label>DESCRIPCIÓN DE LA INCIDENCIA</label><textarea rows="2" data-n="'+x.n+'" data-f="d">'+esc(x.d)+'</textarea>'
+     +'<label>ACCIÓN CORRECTIVA</label><textarea rows="2" data-n="'+x.n+'" data-f="a">'+esc(x.a)+'</textarea>'
+     +'<label>RESP. ACCION CORRECTIVA</label><input type="text" data-n="'+x.n+'" data-f="r" value="'+esc(x.r)+'" autocomplete="off">'
+     +'<label>VERIFICACIÓN · Fecha, Hora, Resp. Verificación</label>'
+     +'<div class="tr"><input type="date" data-n="'+x.n+'" data-f="vf" value="'+esc(x.vf)+'"><input type="time" data-n="'+x.n+'" data-f="vh" value="'+esc(x.vh)+'"></div>'
+     +'<input type="text" style="margin-top:8px" data-n="'+x.n+'" data-f="vr" value="'+esc(x.vr)+'" autocomplete="off">'
+     +'<div class="ci"><span>C / I</span><button class="'+(x.vk=='C'?'c':'')+'" data-vk="C" data-n="'+x.n+'">C</button><button class="'+(x.vk=='I'?'i':'')+'" data-vk="I" data-n="'+x.n+'">I</button></div></div>';
+  });
+  $('incbox').innerHTML=h;
+  autoTa();
+}
+function autoTa(){
+  var t=document.querySelectorAll('.inc textarea,.vr textarea');
+  for(var i=0;i<t.length;i++){t[i].style.height='auto';t[i].style.height=Math.max(t[i].scrollHeight+2,44)+'px'}
+}
+function pintaTodo(){
+  $('sem').value=S.sem;$('vad').value=S.vado;$('ver').value=S.ver;
+  pintaHdr();pintaBloque();pintaInc();autoTa();
+}
+
+/* ---- marcar C / I ---- */
+function marcar(k,z,v){
+  var b=S.b[cur],m=b[k][z];
+  if(!b.f)b.f=hoy();
+  if(!b.h)b.h=ahora();
+  if(!b.r)b.r=cfg.resp;
+  if(v=='I'){
+    m.v='I';
+    var n=nuevoN();m.n.push(n);
+    S.inc.push({n:n,d:'',a:'',r:'',vf:'',vh:'',vr:'',vk:'',b:cur,k:k,z:z});
+  }else{
+    if(m.v=='I'&&m.n.length){
+      var txt=m.n.some(function(n){var x=incPorN(n);return x&&incTieneTexto(x)});
+      if(txt&&!confirm('Se borrarán las incidencias de esta casilla con lo escrito. ¿Seguro?'))return;
+      m.n.forEach(quitaInc);m.n=[];
+      m.v='C';
+    }else m.v=(m.v=='C'?'':'C');
+  }
+  save();pintaBloque();pintaInc();
+  if(v=='I'){var el=$('inc'+m.n[m.n.length-1]);if(el)setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'center'})},50)}
+}
+function quitar(n){
+  var x=incPorN(n);if(!x)return;
+  if(incTieneTexto(x)&&!confirm('Se borrará la incidencia Nº '+n+' con lo escrito. ¿Seguro?'))return;
+  quitaInc(n);
+  var m=S.b[x.b]&&S.b[x.b][x.k]&&S.b[x.b][x.k][x.z];
+  if(m){m.n=m.n.filter(function(q){return q!=n});if(!m.n.length&&m.v=='I')m.v=''}
+  save();pintaBloque();pintaInc();
+}
+
+/* ---- eventos ---- */
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t.classList.contains('chip')){cur=+t.getAttribute('data-b');pintaBloque();return}
+  if(t.classList.contains('mk')){marcar(t.getAttribute('data-k'),+t.getAttribute('data-z'),t.getAttribute('data-v'));return}
+  if(t.classList.contains('qt')){quitar(+t.getAttribute('data-q'));return}
+  if(t.classList.contains('ni')){
+    var el=$('inc'+t.getAttribute('data-n'));
+    if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('fl');setTimeout(function(){el.classList.remove('fl')},1200)}
+    return;
+  }
+  var vk=t.getAttribute&&t.getAttribute('data-vk');
+  if(vk){
+    var x=incPorN(+t.getAttribute('data-n'));
+    if(x){
+      x.vk=(x.vk==vk?'':vk);
+      if(x.vk){if(!x.vf)x.vf=hoy();if(!x.vh)x.vh=ahora();if(!x.vr)x.vr=cfg.resp}
+      save();pintaInc();
+    }
+    return;
+  }
+});
+document.addEventListener('input',function(e){
+  var t=e.target,id=t.id;
+  if(id=='sem'){S.sem=t.value;save();return}
+  if(id=='vad'){S.vado=t.value;save();return}
+  if(id=='ver'){S.ver=t.value;save();autoTa();return}
+  if(id=='bf'){S.b[cur].f=t.value;save();return}
+  if(id=='bh'){S.b[cur].h=t.value;save();return}
+  if(id=='br'){S.b[cur].r=t.value;cfg.resp=t.value;saveCfg();save();return}
+  var f=t.getAttribute&&t.getAttribute('data-f');
+  if(f){var x=incPorN(+t.getAttribute('data-n'));if(x){x[f]=t.value;save();if(t.tagName=='TEXTAREA')autoTa()}}
+});
+$('hdr').onclick=function(){$('c1').value=cfg.rc;$('c2').value=cfg.rev;$('c3').value=cfg.fecha;$('dcfg').classList.remove('hide')};
+$('c0').onclick=function(){$('dcfg').classList.add('hide')};
+$('cok').onclick=function(){cfg.rc=$('c1').value;cfg.rev=$('c2').value;cfg.fecha=$('c3').value;saveCfg();pintaHdr();$('dcfg').classList.add('hide')};
+$('bnew').onclick=function(){
+  if(!confirm('¿Empezar un registro nuevo? Se borra el actual. Crea el PDF antes si lo necesitas.'))return;
+  S=vacio();cur=0;save();pintaTodo();window.scrollTo(0,0);
+};
+
+/* ---- PDF ---- */
+var PW=595.28,PH=841.89,ML=28,TW=539,BOT=PH-28;
+var NAMEW=311,GW=114;
+function fmtHora(v){return v||''}
+function crearPdf(){
+  if(!window.PDFLib){msg('No se ha cargado la librería del PDF');return}
+  var P=PDFLib;
+  return P.PDFDocument.create().then(function(doc){
+    return Promise.all([doc.embedFont(P.StandardFonts.Helvetica),doc.embedFont(P.StandardFonts.HelveticaBold)]).then(function(fs){
+      var R=fs[0],B=fs[1],rgb=P.rgb,GR=rgb(.86,.86,.86),BK=rgb(0,0,0);
+      var page,y;
+
+      function Y(t){return PH-t}
+      function rect(x,top,w,h,fill){
+        page.drawRectangle({x:x,y:Y(top+h),width:w,height:h,color:fill||undefined,borderColor:BK,borderWidth:.6});
+      }
+      function wd(s,sz,f){return f.widthOfTextAtSize(s.replace(/≥/g,'>'),sz)}
+      function wrap(s,sz,f,w,first){
+        var out=[],paras=String(s==null?'':s).split('\n');
+        paras.forEach(function(p,pi){
+          var words=p.split(' '),line='',lim=(pi==0&&first!=null)?first:w;
+          words.forEach(function(wo){
+            var t=line?line+' '+wo:wo;
+            if(wd(t,sz,f)<=lim||!line){line=t}
+            else{out.push(line);line=wo;lim=w}
+          });
+          out.push(line);
+        });
+        return out;
+      }
+      function line(str,x,base,sz,f,u){
+        var parts=str.split('≥'),cx=x;
+        parts.forEach(function(p,i){
+          if(p){page.drawText(p,{x:cx,y:base,size:sz,font:f,color:BK});cx+=f.widthOfTextAtSize(p,sz)}
+          if(i<parts.length-1){
+            var gw=f.widthOfTextAtSize('>',sz);
+            page.drawText('>',{x:cx,y:base,size:sz,font:f,color:BK});
+            page.drawLine({start:{x:cx,y:base-1.2},end:{x:cx+gw,y:base-1.2},thickness:.5,color:BK});
+            cx+=gw;
+          }
+        });
+        if(u){page.drawLine({start:{x:x,y:base-1.2},end:{x:x+f.widthOfTextAtSize(str,sz),y:base-1.2},thickness:.5,color:BK})}
+      }
+      /* texto en celda: paras=[{t,b,s}] */
+      function cellText(x,top,w,h,paras,o){
+        o=o||{};var pd=o.pad==null?3:o.pad,al=o.al||'l',va=o.va||'m';
+        var L=[];
+        paras.forEach(function(p){
+          var f=p.b?B:R,sz=p.s||8;
+          wrap(p.t,sz,f,w-2*pd).forEach(function(s){L.push({t:s,f:f,s:sz})});
+        });
+        var tot=0;L.forEach(function(l){tot+=l.s*1.2});
+        var yy=va=='m'?top+(h-tot)/2:top+pd;
+        L.forEach(function(l){
+          var tw=wd(l.t,l.s,l.f),xx=al=='c'?x+(w-tw)/2:x+pd;
+          line(l.t,xx,Y(yy+l.s*1.0),l.s,l.f);
+          yy+=l.s*1.2;
+        });
+      }
+      function altoTxt(paras,w,pd){
+        var tot=0;
+        paras.forEach(function(p){var f=p.b?B:R,sz=p.s||8;tot+=wrap(p.t,sz,f,w-2*pd).length*sz*1.2});
+        return tot+2*pd;
+      }
+      function nueva(){page=doc.addPage([PW,PH]);y=28}
+
+      function cabecera(){
+        var wL=139,wT=271,wR=TW-wL-wT,h=69;
+        rect(ML,y,wL,h);rect(ML+wL,y,wT,h);
+        cellText(ML+wL,y,wT,h,[{t:'REGISTRO CONTROL SAS',b:1,s:11}],{al:'c'});
+        var rx=ML+wL+wT,rh=h/3;
+        rect(rx,y,wR,rh);rect(rx,y+rh,wR,rh);rect(rx,y+2*rh,wR,rh);
+        cellText(rx,y,wR,rh,[{t:cfg.rc,s:8.5}]);
+        cellText(rx,y+rh,wR,rh,[{t:'Rev.: '+cfg.rev,s:8.5}]);
+        cellText(rx,y+2*rh,wR,rh,[{t:'Fecha: '+cfg.fecha,s:8.5}]);
+        y+=h+14;
+      }
+      function filaSemana(){
+        var h=19,w1=91;
+        rect(ML,y,w1,h,GR);rect(ML+w1,y,TW-w1,h);
+        cellText(ML,y,w1,h,[{t:'SEMANA:',b:1,s:8}]);
+        cellText(ML+w1,y,TW-w1,h,[{t:S.sem,s:9}]);
+        y+=h;
+      }
+      function grupo(conVado){
+        var h=68;
+        rect(ML,y,NAMEW,h,GR);rect(ML+NAMEW,y,GW,h,GR);rect(ML+NAMEW+GW,y,GW,h,GR);
+        if(conVado){
+          cellText(ML,y,NAMEW,h,[{t:'VADO:',b:1,s:8}]);
+          cellText(ML+40,y,NAMEW-40,h,[{t:S.vado,s:9}]);
+        }
+        cellText(ML+NAMEW,y,GW,h,[{t:'El SAS funciona correctamente',b:1,s:8},{t:'(hay luz, agua en lavamanos, funcionan tornos y dayson…)',s:7}],{al:'c'});
+        cellText(ML+NAMEW+GW,y,GW,h,[{t:'Los lavabotas dosifican desinfectante correctamente',b:1,s:7.5},{t:'(utilizar tira ph *)',s:7.5}],{al:'c'});
+        y+=h;
+      }
+      function bloque(i){
+        var b=S.b[i],h=24,x=ML;
+        var ws=[42,49,41,61,61,57],labs=['FECHA:',fmtF(b.f),'HORA:',fmtHora(b.h),'RESP.\nCONTROL:',b.r];
+        for(var k=0;k<6;k++){
+          var g=(k%2==0);
+          rect(x,y,ws[k],h,g?GR:null);
+          if(g){var ps=labs[k].split('\n').map(function(t){return{t:t,b:1,s:7}});cellText(x,y,ws[k],h,ps)}
+          else cellText(x,y,ws[k],h,[{t:labs[k],s:8}]);
+          x+=ws[k];
+        }
+        var cw=[40,40,34,40,40,34],ct=['C','I','Nº\nINC','C','I','Nº\nINC'];
+        for(k=0;k<6;k++){
+          rect(x,y,cw[k],h,GR);
+          cellText(x,y,cw[k],h,ct[k].split('\n').map(function(t){return{t:t,b:1,s:7}}),{al:'c'});
+          x+=cw[k];
+        }
+        y+=h;
+        var rh=17;
+        for(var z=0;z<ZONAS.length;z++){
+          rect(ML,y,NAMEW,rh);
+          cellText(ML,y,NAMEW,rh,[{t:ZONAS[z],s:8}]);
+          var xx=ML+NAMEW;
+          ['s','l'].forEach(function(kk){
+            var m=b[kk][z],cw2=[40,40,34];
+            for(var q=0;q<3;q++){
+              rect(xx,y,cw2[q],rh);
+              var tx=q==0?(m.v=='C'?'X':''):q==1?(m.v=='I'?'X':''):(m.n.length?m.n.join(', '):'');
+              if(tx)cellText(xx,y,cw2[q],rh,[{t:tx,b:1,s:q==2?(tx.length>3?6.5:8):10}],{al:'c'});
+              xx+=cw2[q];
+            }
+          });
+          y+=rh;
+        }
+      }
+      function nota(){
+        var pd=4,sz=7;
+        var txt='Colocar la tira de ph sobre el rodillo y a continuación de esto se coloca la tira sobre la escala de color. Tras la comparación de la tira con la escala de color de ph de 0- 14 que aparece en el envase. Se considerará correcto el resultado mayor o igual a 8 (≥ 8) significa que está dosificando desinfectante.';
+        var pre='- ',lab='TIRA DE PH:';
+        var off=B.widthOfTextAtSize(pre+lab+' ',sz);
+        var L=wrap(txt,sz,R,TW-2*pd,TW-2*pd-off);
+        var h=pd*2+sz*1.2*(1+L.length);
+        rect(ML,y,TW,h,GR);
+        var yy=y+pd;
+        line('(*) INTERPRETACIÓN DE RESULTADOS:',ML+pd,Y(yy+sz),sz,B);yy+=sz*1.2;
+        line(pre,ML+pd,Y(yy+sz),sz,B);
+        var xl=ML+pd+B.widthOfTextAtSize(pre,sz);
+        line(lab,xl,Y(yy+sz),sz,B,true);
+        var x1=ML+pd+off+1.5;
+        L.forEach(function(s,i){
+          line(s,i==0?x1:ML+pd,Y(yy+sz),sz,R);yy+=sz*1.2;
+        });
+        y+=h;
+      }
+      function incHeader(){
+        var h=30,ws=[34,170,130,80,125],x=ML;
+        var tt=[[{t:'Nº\nINC',b:1,s:7.5}],[{t:'DESCRIPCIÓN DE LA INCIDENCIA',b:1,s:7.5}],[{t:'ACCIÓN CORRECTIVA',b:1,s:7.5}],[{t:'RESP. ACCION CORRECTIVA',b:1,s:7.5}],[{t:'VERIFICACIÓN',b:1,s:7.5},{t:'Fecha, Hora, Resp. Verificación',b:1,s:7}]];
+        tt[0]=[{t:'Nº',b:1,s:7.5},{t:'INC',b:1,s:7.5}];
+        for(var k=0;k<5;k++){rect(x,y,ws[k],h,GR);cellText(x,y,ws[k],h,tt[k],{al:k==4?'l':'c'});x+=ws[k]}
+        y+=h;
+      }
+      function incFila(x0){
+        var ws=[34,170,130,80,125],pd=3;
+        var vt=[fmtF(x0&&x0.vf),x0&&x0.vh,x0&&x0.vr].filter(function(v){return v}).join(' · ');
+        var h=22;
+        if(x0){
+          h=Math.max(h,altoTxt([{t:x0.d||' ',s:8}],ws[1],pd),altoTxt([{t:x0.a||' ',s:8}],ws[2],pd),altoTxt([{t:x0.r||' ',s:8}],ws[3],pd),altoTxt([{t:vt||' ',s:7.5}],ws[4]-32,pd));
+        }
+        if(y+h>BOT){nueva();cabecera();incHeader()}
+        var x=ML;
+        for(var k=0;k<4;k++){
+          rect(x,y,ws[k],h);
+          if(x0){
+            if(k==0)cellText(x,y,ws[k],h,[{t:String(x0.n),b:1,s:8}],{al:'c'});
+            if(k==1)cellText(x,y,ws[k],h,[{t:x0.d,s:8}],{va:'t'});
+            if(k==2)cellText(x,y,ws[k],h,[{t:x0.a,s:8}],{va:'t'});
+            if(k==3)cellText(x,y,ws[k],h,[{t:x0.r,s:8}],{va:'t'});
+          }
+          x+=ws[k];
+        }
+        rect(x,y,16,h);rect(x+16,y,16,h);rect(x+32,y,ws[4]-32,h);
+        cellText(x,y,16,h,[{t:'C',b:1,s:7}],{al:'c',va:'t'});
+        cellText(x+16,y,16,h,[{t:'I',b:1,s:7}],{al:'c',va:'t'});
+        if(x0&&x0.vk){
+          var cx=x0.vk=='C'?x+8:x+24;
+          page.drawCircle({x:cx,y:Y(y+6.5),size:5.6,borderColor:BK,borderWidth:.8});
+        }
+        if(x0&&vt)cellText(x+32,y,ws[4]-32,h,[{t:vt,s:7.5}],{va:'t'});
+        y+=h;
+      }
+      function cajaVer(){
+        var w=205,pd=4,txt=S.ver||'';
+        var h=Math.max(46,altoTxt([{t:'Verificación registro:',s:8},{t:txt,s:8}],w,pd)+4);
+        if(y+14+h>BOT){nueva();cabecera();y-=14}
+        y+=14;
+        var x=ML+TW-w;
+        rect(x,y,w,h);
+        cellText(x,y,w,h,[{t:'Verificación registro:',s:8},{t:txt,b:0,s:8}],{va:'t',pad:pd});
+      }
+
+      /* página 1 */
+      nueva();cabecera();filaSemana();grupo(true);
+      bloque(0);bloque(1);bloque(2);
+      /* página 2 */
+      nueva();cabecera();grupo(false);
+      bloque(3);bloque(4);nota();
+      y+=20;incHeader();
+      var inc=S.inc.slice().sort(function(a,b){return a.n-b.n});
+      inc.forEach(function(x){incFila(x)});
+      for(var e=inc.length;e<3;e++)incFila(null);
+      cajaVer();
+      return doc.save();
+    });
+  });
+}
+function nombrePdf(){
+  var f=S.b[0].f||hoy();
+  var v=(S.vado||'').trim().replace(/[^\wÁÉÍÓÚáéíóúñÑ\- ]/g,'').replace(/\s+/g,'_');
+  return 'Registro_control_SAS_'+f+(v?'_'+v:'')+'.pdf';
+}
+$('bpdf').onclick=function(){
+  var btn=$('bpdf');btn.disabled=true;btn.textContent='Creando…';
+  crearPdf().then(function(bytes){
+    var blob=new Blob([bytes],{type:'application/pdf'}),name=nombrePdf();
+    var file;try{file=new File([blob],name,{type:'application/pdf'})}catch(e){file=null}
+    function bajar(){
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+      document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);
+      msg('PDF descargado');
+    }
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+      navigator.share({files:[file],title:name}).catch(function(err){if(!err||err.name!=='AbortError')bajar()});
+    }else bajar();
+  }).catch(function(e){msg('Error al crear el PDF: '+(e&&e.message||e))}).then(function(){btn.disabled=false;btn.textContent='Crear PDF'});
+};
+
+load();pintaTodo();
+window.__sas={S:function(){return S},marcar:marcar,pdf:crearPdf,setCur:function(i){cur=i;pintaBloque()}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
