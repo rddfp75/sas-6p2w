@@ -118,7 +118,7 @@ body{margin:0;background:#eef2f4;color:#1b2a33;font:15px/1.35 -apple-system,Blin
 
 <script src="pdf-lib.min.js"></script>
 <script>
-var ZONAS=['Sala de Despiece - entrada','Sala de Despiece - salida','Sala de despiece - pasillo','Zona limpia','Sala cabezas','Cuadras','Zona sucia','Empaquetado'];
+var ZONAS=['Sala de Despiece - entrada','Sala de Despiece - salida','Sala de despiece - pasillo','Zona limpia','Sala cabezas','Cuadras','Zona sucia','Empaquetado','CS3'];
 var SUG={
  d:['No sale agua en el lavamanos','El lavamanos no dosifica jabón','El desinfectador de manos no dosifica alcohol','Garrafa vacía de jabón','Garrafa vacía de alcohol','Garrafa vacía del vado','Tornos no funcionan','Dayson no funciona','Lavabotas no dosifica (pH menor de 8)'],
  a:['Aviso a mantenimiento, SAP nº ','Se repone producto y se vuelve a medir con tira de pH','Se llena garrafa de alcohol','Se llena garrafa del vado','Se llena garrafa de jabón','Se avisa al responsable de la zona','Arreglado en el momento'],
@@ -151,7 +151,7 @@ function load(){
   if(/XX/.test(cfg.rc+cfg.rev+cfg.fecha)){cfg.rc='';cfg.rev='';cfg.fecha='';saveCfg()}
   try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(!S||!S.b||S.b.length!=5)S=vacio();
-  S.b.forEach(function(b){['s','l'].forEach(function(k){b[k].forEach(function(m){if(!Array.isArray(m.n))m.n=m.n?[m.n]:[]})})});
+  S.b.forEach(function(b){['s','l'].forEach(function(k){while(b[k].length<ZONAS.length)b[k].push({v:'',n:[]});b[k].forEach(function(m){if(!Array.isArray(m.n))m.n=m.n?[m.n]:[]})})});
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function saveCfg(){try{localStorage.setItem(KCFG,JSON.stringify(cfg))}catch(e){}}
