@@ -118,7 +118,7 @@ body{margin:0;background:#eef2f4;color:#1b2a33;font:15px/1.35 -apple-system,Blin
 
 <script src="pdf-lib.min.js"></script>
 <script>
-var ZONAS=['Sala de Despiece - entrada','Sala de Despiece - salida','Sala de despiece - pasillo','Zona limpia','Sala cabezas','Cuadras','Zona sucia','Empaquetado','CS3'];
+var ZONAS=['Sala de Despiece - entrada','Sala de Despiece - salida','Sala de despiece - pasillo','Zona limpia','Sala cabezas','Cuadras','Zona sucia','Empaquetado','CS3','Tripería','Sala matadero - pasillo','Laboratorio'];
 var SUG={
  d:['No sale agua en el lavamanos','El lavamanos no dosifica jabón','El desinfectador de manos no dosifica alcohol','Garrafa vacía de jabón','Garrafa vacía de alcohol','Garrafa vacía del vado','Tornos no funcionan','Dayson no funciona','Lavabotas no dosifica (pH menor de 8)'],
  a:['Aviso a mantenimiento, SAP nº ','Se repone producto y se vuelve a medir con tira de pH','Se llena garrafa de alcohol','Se llena garrafa del vado','Se llena garrafa de jabón','Se avisa al responsable de la zona','Arreglado en el momento'],
@@ -126,7 +126,8 @@ var SUG={
 };
 var KEY='sas_rev1',KCFG='sas_cfg1';
 var cfg={rc:'',rev:'',fecha:'',resp:'Rubén Domínguez'};
-var S=null, cur=0;
+var S=null, cur=0, KCUR='sas_cur1';
+function saveCur(){try{localStorage.setItem(KCUR,String(cur))}catch(e){}}
 
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -151,6 +152,7 @@ function load(){
   if(/XX/.test(cfg.rc+cfg.rev+cfg.fecha)){cfg.rc='';cfg.rev='';cfg.fecha='';saveCfg()}
   try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(!S||!S.b||S.b.length!=5)S=vacio();
+  try{var c=parseInt(localStorage.getItem(KCUR),10);if(c>=0&&c<5)cur=c}catch(e){}
   S.b.forEach(function(b){['s','l'].forEach(function(k){while(b[k].length<ZONAS.length)b[k].push({v:'',n:[]});b[k].forEach(function(m){if(!Array.isArray(m.n))m.n=m.n?[m.n]:[]})})});
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -254,7 +256,7 @@ function quitar(n){
 /* ---- eventos ---- */
 document.addEventListener('click',function(e){
   var t=e.target;
-  if(t.classList.contains('chip')){cur=+t.getAttribute('data-b');pintaBloque();return}
+  if(t.classList.contains('chip')){cur=+t.getAttribute('data-b');saveCur();pintaBloque();return}
   if(t.classList.contains('mk')){marcar(t.getAttribute('data-k'),+t.getAttribute('data-z'),t.getAttribute('data-v'));return}
   if(t.classList.contains('qt')){quitar(+t.getAttribute('data-q'));return}
   if(t.classList.contains('ni')){
@@ -301,7 +303,7 @@ $('c0').onclick=function(){$('dcfg').classList.add('hide')};
 $('cok').onclick=function(){cfg.rc=$('c1').value;cfg.rev=$('c2').value;cfg.fecha=$('c3').value;saveCfg();pintaHdr();$('dcfg').classList.add('hide')};
 $('bnew').onclick=function(){
   if(!confirm('¿Empezar un registro nuevo? Se borra el actual. Crea el PDF antes si lo necesitas.'))return;
-  S=vacio();cur=0;save();pintaTodo();window.scrollTo(0,0);
+  S=vacio();cur=0;saveCur();save();pintaTodo();window.scrollTo(0,0);
 };
 
 /* ---- PDF ---- */
@@ -416,7 +418,7 @@ function crearPdf(){
           x+=cw[k];
         }
         y+=h;
-        var rh=17;
+        var rh=15;
         for(var z=0;z<ZONAS.length;z++){
           rect(ML,y,NAMEW,rh);
           cellText(ML,y,NAMEW,rh,[{t:ZONAS[z],s:8}]);
@@ -500,10 +502,13 @@ function crearPdf(){
 
       /* página 1 */
       nueva();cabecera();filaSemana();grupo(true);
-      bloque(0);bloque(1);bloque(2);
-      /* página 2 */
-      nueva();cabecera();grupo(false);
-      bloque(3);bloque(4);nota();
+      var BH=24+15*ZONAS.length;
+      for(var bi=0;bi<5;bi++){
+        if(y+BH>BOT){nueva();cabecera();grupo(false)}
+        bloque(bi);
+      }
+      if(y+60>BOT){nueva();cabecera()}
+      nota();
       y+=20;incHeader();
       var inc=S.inc.slice().sort(function(a,b){return a.n-b.n});
       inc.forEach(function(x){incFila(x)});
